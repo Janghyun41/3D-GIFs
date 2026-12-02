@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="3D-GIFs: 3D Gaussian Infrared Fields for Multisensory Scene Reconstruction (AAAI 2027).">
+  <meta name="keywords" content="3D-GIFs, 3D Gaussian Splatting, thermal, infrared, RGB-thermal, novel view synthesis, heat conduction">
+  <title>3D-GIFs (AAAI 2027)</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="./static/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <script defer src="./static/js/index.js"></script>
+</head>
+<body>
+
+<!-- ===================== Title / authors / links ===================== -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">
+            <span class="brand">3D-GIFs</span>: 3D Gaussian Infrared Fields for Multisensory Scene Reconstruction
+          </h1>
+          <div class="venue-lockup" aria-label="AAAI 2027">
+            <img class="venue-logo" src="./static/images/aaai27_logo_blue.png" alt="AAAI-27">
+            <span class="venue-year">AAAI 2027</span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">JangHyun Kim<sup>1</sup>,</span>
+            <span class="author-block">Minseong Kweon<sup>2</sup>,</span>
+            <span class="author-block">Ukcheol Shin<sup>3</sup>,</span>
+            <span class="author-block">Jinsun Park<sup>1,*</sup></span>
+          </div>
+
+          <div class="affiliations">
+            <span><sup>1</sup>Pusan National University&nbsp;&nbsp;&nbsp;<sup>2</sup>University of Minnesota&nbsp;&nbsp;&nbsp;<sup>3</sup>KENTECH</span>
+          </div>
+          <div class="author-note"><sup>*</sup>Corresponding author</div>
+
+          <div class="publication-links">
+            <!-- TODO: paper PDF link -->
+            <span class="link-block">
+              <a href="#" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span>
+              </a>
+            </span>
+            <!-- TODO: arXiv link -->
+            <span class="link-block">
+              <a href="#" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
+              </a>
+            </span>
+            <!-- TODO: final GitHub repository URL -->
+            <span class="link-block">
+              <a href="https://github.com/Janghyun41/3D-GIFs" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+              </a>
+            </span>
+            <!-- TODO: supplementary material link -->
+            <span class="link-block">
+              <a href="#" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fas fa-book-open"></i></span><span>Supplementary</span>
+              </a>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Abstract ===================== -->
+<section class="section" style="padding-top:0.5rem">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 section-title">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Joint RGB-thermal 3D reconstruction requires a shared representation that explains two physically
+            distinct imaging processes. However, existing multimodal rendering methods do not jointly constrain
+            spatial temperature interactions and their coupling to scene geometry, resulting in incoherent
+            temperature fields and weak geometric cues. We propose 3D-GIFs, a multimodal 3D Gaussian Splatting
+            framework built on two physics-inspired priors. First, a voxel-based Fourier heat-conduction module
+            aggregates thermal attributes into a structured voxel field and applies a fixed finite-difference
+            operator, allowing neighboring regions to interact before rasterization and emulating real-world heat
+            exchange. Second, a depth-aware radiation prior, derived from the Stefan-Boltzmann and inverse-square
+            laws, couples thermal appearance with rendered depth. This prior is enforced through an
+            uncertainty-aware structural loss that improves supervision in textureless thermal regions.
+            Experiments on the ThermalGaussian and ThermoScenes benchmarks show that 3D-GIFs improves thermal
+            reconstruction while preserving high-fidelity RGB rendering.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Method ===================== -->
+<section class="section soft">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered section-title">Method</h2>
+    <img class="figure-img" src="./static/images/method.webp" alt="Overall framework of 3D-GIFs">
+    <p class="caption">
+      <strong>Overall framework of 3D-GIFs.</strong>
+      3D-GIFs reconstructs RGB and thermal observations using shared Gaussian geometry and modality-specific
+      rendering branches. The thermal attributes are regularized by voxel-based Fourier heat conduction, while
+      depth-aware thermal radiation provides geometry-aware structural supervision. Multi-modal densification and
+      per-modality edge-aware depth smoothness further stabilize the shared scene geometry.
+    </p>
+
+    <div class="content method-text">
+      <h3><span class="tag-num">1</span>Voxel-based Fourier Heat Conduction</h3>
+      <p>
+        Optimizing each Gaussian's thermal value independently ignores spatial interactions between neighboring
+        regions and can produce discontinuous thermal distributions. Because the Gaussian distribution is
+        irregular and changes during densification, 3D-GIFs instead assigns each Gaussian center to a voxel whose
+        size is set adaptively from the median nearest-neighbor spacing, and aggregates thermal attributes per
+        voxel by opacity-weighted averaging into a structured sparse temperature field. Motivated by the diffusive
+        form of Fourier's law, a fixed six-neighbor finite-difference stencil approximates the Laplacian on this
+        grid; the residual, scaled by a learnable positive conductivity <i>k</i> = exp(&kappa;), is transferred
+        back to each Gaussian before thermal alpha blending. This is a physics-motivated smoothing regularization,
+        not an exact solution of the heat equation.
+      </p>
+
+      <h3><span class="tag-num">2</span>Geometry-Aligned Radiation Priors</h3>
+      <p>
+        Thermal images often contain weak texture and contrast, providing limited cues for the shared Gaussian
+        geometry. Combining the Stefan-Boltzmann law with inverse-square attenuation, 3D-GIFs forms a depth-aware
+        thermal radiation signal <i>E<sub>r</sub></i> = &tau;&middot;&Theta;<sub>GT</sub><sup>4</sup> / <i>D</i><sup>2</sup>
+        from the ground-truth thermal image and the rendered depth. It is used as a structural prior rather than a
+        complete thermal-camera image-formation model: a structure-only SSIM (S-SSIM) enforces consistency between
+        the local structures of the rendered thermal image and <i>E<sub>r</sub></i>, and a bounded uncertainty map
+        predicted from the rendered depth down-weights regions where the unsupervised depth is unreliable.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Rendered videos ===================== -->
+<section class="section" id="videos">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered section-title">Rendered Results</h2>
+    <p class="has-text-centered section-lead">Renderings of 3D-GIFs on the ThermalGaussian dataset (left: RGB, right: thermal).</p>
+    <div class="scene-tabs" id="video-tabs" role="tablist" aria-label="Video scene">
+      <button type="button" class="scene-tab is-active" data-scene="LandScape">LandScape</button>
+      <button type="button" class="scene-tab" data-scene="Parterre">Parterre</button>
+      <button type="button" class="scene-tab" data-scene="Building">Building</button>
+      <button type="button" class="scene-tab" data-scene="RotaryKiln">RotaryKiln</button>
+      <button type="button" class="scene-tab" data-scene="IronIngot">IronIngot</button>
+    </div>
+    <div class="video-frame">
+      <video id="scene-video" autoplay muted loop playsinline preload="metadata">
+        <source id="scene-video-src" src="./static/videos/LandScape.mp4" type="video/mp4">
+      </video>
+      <div class="video-missing" id="video-missing" hidden>Video coming soon.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Interactive comparison slider ===================== -->
+<section class="section soft" id="compare-slider">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered section-title">Interactive Comparison</h2>
+    <p class="has-text-centered section-lead">Drag the handle to compare PhysIR-Splat and 3D-GIFs on the same test view of the ThermalGaussian dataset.</p>
+    <div class="scene-tabs" id="slider-tabs" role="tablist" aria-label="Slider scene">
+      <button type="button" class="scene-tab is-active" data-scene="LandScape">LandScape</button>
+      <button type="button" class="scene-tab" data-scene="Parterre">Parterre</button>
+      <button type="button" class="scene-tab" data-scene="Building">Building</button>
+    </div>
+    <div class="ba-slider" id="ba-slider" style="--pos:50%">
+      <img class="ba-img ba-after" id="ba-after" src="./static/images/slider/LandScape_ours.webp" alt="3D-GIFs (Ours) thermal render" draggable="false">
+      <img class="ba-img ba-before" id="ba-before" src="./static/images/slider/LandScape_physir.webp" alt="PhysIR-Splat thermal render" draggable="false">
+      <div class="mod-switch" id="slider-modality" role="tablist" aria-label="Slider modality">
+        <button type="button" class="scene-tab mod-btn mod-thermal is-active" data-mod="thermal" title="Thermal" aria-label="Thermal">T</button>
+        <button type="button" class="scene-tab mod-btn mod-rgb" data-mod="rgb" title="RGB" aria-label="RGB">RGB</button>
+      </div>
+      <span class="ba-label ba-label-left">PhysIR-Splat</span>
+      <span class="ba-label ba-label-right">3D-GIFs (Ours)</span>
+      <div class="ba-handle" aria-hidden="true"><span class="ba-knob"><i class="fas fa-arrows-left-right"></i></span></div>
+      <input class="ba-range" id="ba-range" type="range" min="0" max="100" value="50" step="0.1" aria-label="Comparison position">
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Results ===================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered section-title">Results</h2>
+
+    <!-- Table 1 (average column) -->
+    <p class="table-caption"><strong>Average quantitative results for Thermal and RGB modalities on the ThermalGaussian dataset.</strong></p>
+    <div class="table-wrap">
+      <table class="results">
+        <thead>
+          <tr class="group">
+            <th rowspan="2" style="text-align:left">Method</th>
+            <th colspan="3">Thermal</th>
+            <th colspan="3">RGB</th>
+          </tr>
+          <tr>
+            <th>PSNR&uarr;</th><th>SSIM&uarr;</th><th>LPIPS&darr;</th>
+            <th>PSNR&uarr;</th><th>SSIM&uarr;</th><th>LPIPS&darr;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="method">3DGS<sup>&dagger;</sup></td>
+            <td>23.50</td><td>0.850</td><td>0.235</td><td>22.97</td><td>0.813</td><td>0.224</td></tr>
+          <tr><td class="method">ThermalGaussian (TG)<sup>&dagger;</sup></td>
+            <td>26.18</td><td>0.884</td><td>0.175</td><td class="second">24.26</td><td class="second">0.845</td><td class="second">0.208</td></tr>
+          <tr><td class="method">PhysIR-Splat<sup>&dagger;</sup></td>
+            <td class="second">27.22</td><td class="second">0.892</td><td class="second">0.158</td><td>24.09</td><td>0.835</td><td>0.226</td></tr>
+          <tr class="ours"><td class="method">3D-GIFs (Ours)</td>
+            <td class="best">27.78</td><td class="best">0.898</td><td class="best">0.150</td><td class="best">25.13</td><td class="best">0.857</td><td class="best">0.193</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note"><b>Bold</b>: best, <u>underline</u>: second-best, &dagger;: reproduced in our environment. Per-scene results are in the paper.</p>
+
+    <!-- Table 2 -->
+    <p class="table-caption"><strong>Average quantitative results on the ThermoScenes dataset.</strong></p>
+    <div class="table-wrap">
+      <table class="results">
+        <thead>
+          <tr>
+            <th>Modality</th><th style="text-align:left">Method</th>
+            <th>PSNR&uarr;</th><th>SSIM&uarr;</th><th>MAE (&deg;C) / LPIPS&darr;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mod" rowspan="5">Thermal</td><td class="method">ThermoNeRF</td><td>29.46</td><td>0.926</td><td>&ndash;</td></tr>
+          <tr><td class="method">3DGS<sup>&dagger;</sup></td><td>31.27</td><td>0.966</td><td>0.628</td></tr>
+          <tr><td class="method">TG<sup>&dagger;</sup></td><td class="second">32.14</td><td class="second">0.967</td><td class="second">0.570</td></tr>
+          <tr><td class="method">PhysIR-Splat<sup>&dagger;</sup></td><td>31.03</td><td>0.964</td><td>0.597</td></tr>
+          <tr class="ours"><td class="method">3D-GIFs (Ours)</td><td class="best">32.73</td><td class="best">0.970</td><td class="best">0.511</td></tr>
+          <tr class="block-start"><td class="mod" rowspan="5">RGB</td><td class="method">ThermoNeRF</td><td>19.48</td><td>0.620</td><td>0.414</td></tr>
+          <tr><td class="method">3DGS<sup>&dagger;</sup></td><td>20.75</td><td>0.669</td><td>0.451</td></tr>
+          <tr><td class="method">TG<sup>&dagger;</sup></td><td class="second">22.50</td><td class="second">0.751</td><td class="second">0.310</td></tr>
+          <tr><td class="method">PhysIR-Splat<sup>&dagger;</sup></td><td>20.53</td><td>0.695</td><td>0.417</td></tr>
+          <tr class="ours"><td class="method">3D-GIFs (Ours)</td><td class="best">22.77</td><td class="best">0.753</td><td class="best">0.293</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Thermal rows report MAE (&deg;C); RGB rows report LPIPS. <b>Bold</b>: best, <u>underline</u>: second-best, &dagger;: reproduced in our environment.</p>
+
+    <!-- More qualitative comparisons (supplementary material) -->
+    <h3 class="title is-4 has-text-centered" style="margin-top:2.5rem">More Qualitative Comparisons</h3>
+    <div class="scene-tabs" id="supp-tabs" role="tablist" aria-label="Qualitative comparison scene"></div>
+    <div class="scroll-x">
+      <div class="qual-grid supp-grid" id="supp-grid"></div>
+    </div>
+    <p class="caption" id="supp-caption"></p>
+    <noscript><p class="caption">Enable JavaScript to browse the supplementary qualitative comparisons.</p></noscript>
+  </div>
+</section>
+
+<!-- ===================== BibTeX ===================== -->
+<section class="section soft" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered section-title">BibTeX</h2>
+    <div class="bibtex-wrap">
+      <button class="copy-btn" id="copy-bibtex" type="button" aria-label="Copy BibTeX">Copy</button>
+<pre><code id="bibtex-code">@inproceedings{kim2027gifs,
+  title={3D-GIFs: 3D Gaussian Infrared Fields for Multisensory Scene Reconstruction},
+  author={Kim, JangHyun and Kweon, Minseong and Shin, Ukcheol and Park, Jinsun},
+  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
+  year={2027}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container is-max-desktop has-text-centered">
+    <p>
+      This website is adapted from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project page template.
+      It is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons
+      Attribution-ShareAlike 4.0 International License</a>.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
