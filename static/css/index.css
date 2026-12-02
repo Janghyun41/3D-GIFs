@@ -236,7 +236,7 @@ table.results .second { text-decoration: underline; text-underline-offset: 3px; 
 
 /* Before/after slider */
 .ba-slider {
-  position: relative; max-width: 800px; margin: 0 auto; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden;
+  position: relative; max-width: 640px; margin: 0 auto; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden;
   background: #000; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: ew-resize;
 }
 .ba-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }

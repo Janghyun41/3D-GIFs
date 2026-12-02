@@ -170,8 +170,8 @@
     var state = { scene: 'LandScape', mod: 'thermal' };
     function update() {
       var suffix = state.mod === 'rgb' ? '_rgb' : '';
-      before.src = './static/images/slider/' + state.scene + '_physir' + suffix + '.webp';
-      after.src = './static/images/slider/' + state.scene + '_ours' + suffix + '.webp';
+      before.src = './static/images/slider/' + state.scene + '_physir' + suffix + '.png';
+      after.src = './static/images/slider/' + state.scene + '_ours' + suffix + '.png';
       before.alt = 'PhysIR-Splat ' + state.mod + ' render';
       after.alt = '3D-GIFs (Ours) ' + state.mod + ' render';
     }
