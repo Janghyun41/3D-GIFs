@@ -73,15 +73,15 @@
   // ---- Supplementary qualitative comparisons ----
   var SUPP = [
     { key: 'tg_building', name: 'Building', ds: 'ThermalGaussian', portrait: false,
-      caption: 'Qualitative comparison on the Building scene of ThermalGaussian dataset.' },
+      caption: 'Qualitative comparison on the Building scene of the ThermalGaussian dataset.' },
     { key: 'tg_parterre', name: 'Parterre', ds: 'ThermalGaussian', portrait: false,
-      caption: 'Qualitative comparison on the Parterre scene of ThermalGaussian dataset.' },
+      caption: 'Qualitative comparison on the Parterre scene of the ThermalGaussian dataset.' },
     { key: 'ts_winter', name: 'Winter', ds: 'ThermoScenes', portrait: true,
-      caption: 'Qualitative comparison on the Winter scene of ThermoScenes Dataset.' },
+      caption: 'Qualitative comparison on the Winter scene of the ThermoScenes dataset.' },
     { key: 'ts_exhibition', name: 'Exhibition', ds: 'ThermoScenes', portrait: true,
-      caption: 'Qualitative comparison on the Exhibition (building) scene of ThermoScenes Dataset.' },
+      caption: 'Qualitative comparison on the Exhibition (building) scene of the ThermoScenes dataset.' },
     { key: 'ts_robot', name: 'Robot', ds: 'ThermoScenes', portrait: true,
-      caption: 'Qualitative comparison on the Robot scene of ThermoScenes Dataset.' }
+      caption: 'Qualitative comparison on the Robot scene of the ThermoScenes dataset.' }
   ];
   var METHODS = [['3DGS', '3DGS'], ['TG', 'ThermalGaussian'], ['PhysIR', 'PhysIR-Splat'], ['Ours', '3D-GIFs (Ours)']];
   var ROWS = [
