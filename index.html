@@ -117,26 +117,29 @@
     <div class="content method-text">
       <h3><span class="tag-num">1</span>Voxel-based Fourier Heat Conduction</h3>
       <p>
-        Optimizing each Gaussian's thermal value independently ignores spatial interactions between neighboring
-        regions and can produce discontinuous thermal distributions. Because the Gaussian distribution is
-        irregular and changes during densification, 3D-GIFs instead assigns each Gaussian center to a voxel whose
-        size is set adaptively from the median nearest-neighbor spacing, and aggregates thermal attributes per
-        voxel by opacity-weighted averaging into a structured sparse temperature field. Motivated by the diffusive
-        form of Fourier's law, a fixed six-neighbor finite-difference stencil approximates the Laplacian on this
-        grid; the residual, scaled by a learnable positive conductivity <i>k</i> = exp(&kappa;), is transferred
-        back to each Gaussian before thermal alpha blending. This is a physics-motivated smoothing regularization,
-        not an exact solution of the heat equation.
+        Optimizing the thermal value of each Gaussian independently does not account for spatial interactions
+        between neighboring regions, which may produce discontinuous thermal distributions. Directly defining heat
+        conduction over Gaussian neighborhoods is difficult because the Gaussian distribution is irregular and
+        changes continuously during densification. Thus, we assign each Gaussian center to a voxel and aggregate
+        the thermal attributes within each voxel using opacity-weighted averaging. The voxel size is set adaptively
+        from the median nearest-neighbor spacing. This aggregation yields a structured sparse temperature field.
+        Motivated by the diffusive form of Fourier's law, we approximate the Laplacian on this grid using a fixed
+        six-neighbor finite-difference stencil. The resulting residual is scaled by a learnable positive
+        conductivity <i>k</i> = exp(&kappa;) and transferred back to each Gaussian before thermal alpha blending.
+        Rather than solving the exact heat equation, this module serves as a physics-motivated smoothing
+        regularization.
       </p>
 
       <h3><span class="tag-num">2</span>Geometry-Aligned Radiation Priors</h3>
       <p>
         Thermal images often contain weak texture and contrast, providing limited cues for the shared Gaussian
-        geometry. Combining the Stefan-Boltzmann law with inverse-square attenuation, 3D-GIFs forms a depth-aware
-        thermal radiation signal <i>E<sub>r</sub></i> = &tau;&middot;&Theta;<sub>GT</sub><sup>4</sup> / <i>D</i><sup>2</sup>
-        from the ground-truth thermal image and the rendered depth. It is used as a structural prior rather than a
-        complete thermal-camera image-formation model: a structure-only SSIM (S-SSIM) enforces consistency between
-        the local structures of the rendered thermal image and <i>E<sub>r</sub></i>, and a bounded uncertainty map
-        predicted from the rendered depth down-weights regions where the unsupervised depth is unreliable.
+        geometry. To address this issue, we combine the Stefan-Boltzmann law with inverse-square attenuation and
+        define a depth-aware thermal radiation signal
+        <i>E<sub>r</sub></i> = &tau;&middot;&Theta;<sub>GT</sub><sup>4</sup> / <i>D</i><sup>2</sup> from the
+        ground-truth thermal image and the rendered depth. This signal serves as a structural prior rather than a
+        complete image-formation model of the thermal camera. We enforce structural consistency between the
+        rendered thermal image and <i>E<sub>r</sub></i> through a structure-only SSIM (S-SSIM) loss. In addition, a
+        bounded uncertainty map predicted from the rendered depth down-weights regions with unreliable depth.
       </p>
     </div>
   </div>
