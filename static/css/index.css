@@ -92,7 +92,7 @@ a:hover { color: var(--accent-2); }
   background-position: calc(-1 * var(--venue-h) - 0.85rem) 0, 0 0;
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
 }
-.venue-oral { font-family: 'Montserrat', 'Noto Sans', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.08em; line-height: 1; text-transform: uppercase; color: var(--venue-blue); border: 2px solid var(--venue-blue); border-radius: 999px; padding: 0.38rem 0.8rem 0.36rem; }
+.venue-oral { font-family: 'Montserrat', 'Noto Sans', sans-serif; font-weight: 700; font-size: 1.02rem; letter-spacing: 0.1em; line-height: 1; text-transform: uppercase; color: #fff; background: var(--grad); border-radius: 999px; padding: 0.5rem 0.95rem 0.48rem; box-shadow: 0 3px 10px rgba(228, 87, 46, 0.3); }
 @media (prefers-reduced-motion: reduce) { .venue-lockup, .publication-title .brand { animation: none !important; } }
 .publication-authors { font-family: 'Google Sans', 'Noto Sans', sans-serif; color: var(--text); }
 .publication-authors a { color: var(--accent) !important; }
